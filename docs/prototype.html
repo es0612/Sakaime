@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>さかいめ 試作</title>
+<meta name="claude:search" content="同じ言葉でも人によって違う「どこまで入る？」を、具体例への「入る・入らない」でこっそり答えて一斉に開き、割れた例だけ話して決める iPhone アプリの試作。3画面（答える・せーの・ことば帳）をタップで触れる。水色の地に朱色の面、間に波の境い目。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cfe8f0,#0d2028);--ink:light-dark(#10242c,#e6f3f7);--card:light-dark(#fff,#17313b);--link:light-dark(#b02a10,#ff9a83);--in:#ff7355;--out:#dff1f6;--line:#10242c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:28px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:32px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(40px,8vw,60px);line-height:1.05;margin:.3em 0 .25em;font-weight:900}
+.lead{font-size:18px;max-width:34em;margin-top:0}
+.src{background:var(--card);padding:10px 14px;border-radius:10px;font-size:14px}
+a{color:var(--link);font-weight:700}
+dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px 14px;margin:22px 0;background:var(--card);padding:18px;border-radius:14px}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:4px}dt{margin-top:10px}}
+dt{font-weight:800}dd{margin:0}dd ul{margin:4px 0;padding-left:1.1em}dd li{margin-bottom:4px}
+.next{background:var(--in);color:#10242c;padding:16px 18px;border-radius:14px}.next b{display:block;font-size:18px}
+.small{font-size:13px;opacity:.8}
+.phone{width:100%;max-width:380px;margin:0 auto;background:#111;border-radius:44px;padding:12px;position:sticky;top:16px}
+.screen{background:#fff;color:#10242c;border-radius:34px;overflow:hidden;height:690px;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;padding:14px 22px 6px;font-size:13px;font-weight:800}
+.view{flex:1;display:none;overflow:auto}.view.on{display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #0a6fd6;outline-offset:2px}
+.pad{padding:8px 18px 16px}
+.words{display:flex;gap:8px}
+.words button{flex:1;border:2px solid #10242c;background:#fff;border-radius:99px;min-height:44px;font-size:14px;font-weight:700;padding:0 6px}
+.words button[aria-pressed=true]{background:#10242c;color:#fff}
+.pad .turn{font-size:14px;margin:12px 0 0;color:#3c545e}
+.ask{flex:1;background:var(--out);display:flex;flex-direction:column;padding:16px 18px 18px;text-align:center}
+.ask .no{font-size:14px;margin:0}
+.ask .ex{font-size:25px;font-weight:800;line-height:1.4;margin:auto 0;text-wrap:balance;word-break:auto-phrase}
+.ask .q{font-size:17px;margin:0 0 14px}.ask .q b{font-size:20px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button,.go{border:2px solid #10242c;border-radius:14px;min-height:64px;font-size:19px;font-weight:800;background:#fff}
+.yn .y{background:var(--in)}
+.go{width:100%;min-height:54px;background:#10242c;color:#fff;font-size:17px}
+.go:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0 0}.dots i{width:26px;height:6px;border-radius:9px;background:#fff}.dots i.on{background:#10242c}
+.zone{padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.zone h3{margin:0;font-size:14px}
+.zin{background:var(--in);flex:1}.zout{background:var(--out);flex:1}
+.edge{position:relative;background:linear-gradient(var(--in) 50%,var(--out) 50%);padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+.edge svg{position:absolute;inset:0;width:100%;height:100%}
+.edge>div{position:relative}
+.it{background:#fff;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;line-height:1.4}
+.zin .it,.zout .it{background:#ffffffb8}
+.split{border:2.5px solid #10242c;padding:9px 10px}
+.who{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;font-weight:500;margin-top:3px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.set button{border:2px solid #10242c;border-radius:9px;min-height:44px;font-size:14px;font-weight:800;background:var(--out)}
+.set .y{background:var(--in)}
+.head{padding:4px 18px 10px}.head h2,.pad h2{margin:0;font-size:21px;line-height:1.35}.head p,.pad p{margin:2px 0 0;font-size:14px}
+.pad .turn{margin-top:12px}
+.book{border-radius:14px;overflow:hidden;margin-top:12px;border:2px solid #10242c}
+.book h3{margin:0;padding:10px 14px;font-size:19px;display:flex;justify-content:space-between;align-items:baseline}
+.book h3 span{font-size:13px;font-weight:500}
+.book div{padding:8px 14px;font-size:14px}.book .a{background:var(--in)}.book .b{background:var(--out)}
+.book ul{margin:2px 0;padding-left:1.2em}.book mark{background:#fff;color:inherit;border-radius:4px;padding:0 5px;font-size:13px;white-space:nowrap}
+nav{display:flex;border-top:1px solid #c9d8dd}
+nav button{flex:1;font-size:14px;font-weight:800;background:none;border:0;padding:8px 0 18px;min-height:58px;color:#56707a}
+nav button[aria-pressed=true]{color:#10242c;box-shadow:inset 0 4px var(--in)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}.split,.new{animation:pop .3s}
+@media(prefers-reduced-motion:reduce){.split,.new{animation:none}}
+</style></head><body>
+<main>
+<section>
+<p class="small">factory の毎日の試作 · 2026-12-22</p>
+<p class="src">出どころ: <a href="https://stand.fm/episodes/6b1f7d1da8eb2fe0137ef519">碁ってスポーツなの？英会話で気づいた言葉のズレ</a>（stand.fm #445、2026-12-16）</p>
+<h1>さかいめ</h1>
+<p class="lead">「完了」って、どこまで？ 具体例に「入る・入らない」でこっそり答えて、せーので開く。割れた例だけ話せば、言葉の境い目がそろう。</p>
+<dl>
+<dt>誰の何を</dt><dd>チームや家族で、同じ言葉を違う意味で使ったまま話が進み、後から食い違いに気づく人。発信の回では、英会話で囲碁がスポーツに入ると言われて驚いた話から、仕事でも最初の小さな誤解が後で大きな問題になること、でも会議の途中では話を切るようで聞きにくいことを語っている。</dd>
+<dt>なぜアプリ</dt><dd>口で聞くと、先に言った人や声の大きい人に合わせてしまう。1台を回して伏せて答えれば、全員の本音が同時に出る。5問で1分なので会議の頭でもできる。</dd>
+<dt>独自性</dt><dd>言葉の意味をそろえたい人が、定義の文章を書かずに、際どい具体例への「入る・入らない」だけで、どこがズレているかを見つけて決められるのは、調べた範囲ではこれだけ。</dd>
+<dt>すでにあるもの</dt><dd>判定: <b>似たものはあるが、ずらせる</b>
+<ul>
+<li><a href="https://miro.com/ja/templates/language-alignment-premeeting-tool/">Miro の会議前の用語すり合わせテンプレート</a>。同じ: ズレやすい言葉の解釈を出し合い、共通の定義を決める。違う: オンラインのボードで解釈を出し合う形で、例ごとに伏せて答える仕組みはページに書かれていない。</li>
+<li><a href="https://apps.apple.com/ng/app/teigiii-%E3%82%AA%E3%83%AA%E3%82%B8%E3%83%8A%E3%83%AB%E3%81%AE%E5%AE%9A%E7%BE%A9%E3%82%92%E6%8A%95%E7%A8%BF%E3%81%99%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA/id6472884411">Teigiii</a>。同じ: 同じ言葉への人それぞれの定義を見られる。違う: 自分の定義を投稿して読み合う場で、仲間内で1つに決めるものではない。</li>
+<li><a href="https://apps.apple.com/jp/app/id6477417866">価値観ゲーム Yappi</a>。同じ: 集まって感覚のズレを楽しむ。違う: 数字をお題で言い換えて並べる遊びで、決めた意味は残らない。</li>
+</ul>
+ずらす所: 「定義を書く」から「例で線を引く」へ。決めた線は、ことば帳に残って次の会議で見返せる。</dd>
+<dt>売り方</dt><dd>無料（ことば帳は5語まで）＋買い切り 800円で無制限と、仕事・家族のお題集（仮）。</dd>
+<dt>作る大きさ</dt><dd>3画面。1台を回すので通信なし、データは端末の中だけ（SwiftData）。お題は最初から20語ほど入れ、自分でも足せる。1〜2週で最初の版。</dd>
+<dt>既存アプリとの関係</dt><dd>いまのアプリに、チームで使うものは無い。もやほり帳は1人で自分の言葉を掘る、こちらは複数人で言葉をそろえるので役割は別。</dd>
+</dl>
+<div class="next"><b>良さげなら「作って」と返信。</b>違うなら「なし」か一言。</div>
+<p class="small">名前・値段・画面の中身はサンプルです。ほかの2人の答えは先に入れてあり、あなたは3人目として答えます。</p>
+</section>
+
+<div class="phone" role="group" aria-label="iPhone の試作画面">
+<div class="screen">
+<div class="bar"><span>9:41</span><span>さかいめ</span></div>
+<div class="view on" id="v-ask">
+<div class="pad"><div class="words" id="words" role="group" aria-label="そろえる言葉"></div><p class="turn" id="turn"></p></div>
+<div class="ask" id="ask"></div>
+</div>
+<div class="view" id="v-open"></div>
+<div class="view" id="v-book"></div>
+<nav aria-label="画面の切り替え">
+<button data-v="ask" aria-pressed="true">答える</button><button data-v="open" aria-pressed="false">せーの</button><button data-v="book" aria-pressed="false">ことば帳</button>
+</nav>
+</div></div>
+</main>
+<script>
+{
+// 例: [文, 1人目の答え, 2人目の答え]（1 = 入る）
+const D=[
+ {w:"完了",who:["PO","開発"],ex:[["手元で動いた",0,0],["テストは通った。本番はまだ",0,1],["本番に出た。まだ誰も使っていない",0,1],["レビュー待ち",0,0],["使った人の反応まで見た",1,1]]},
+ {w:"片付いた",who:["大人","子ども"],ex:[["おもちゃは箱の中。ふたは開いたまま",1,1],["作りかけのブロックが棚の上にある",0,1],["ぜんぶ部屋のすみに寄せた",0,1],["本が本棚に横向きに入っている",1,1],["床に1つだけ落ちている",0,0]]},
+ {w:"スポーツ",who:["Aさん","Bさん"],ex:[["サッカー",1,1],["囲碁",1,0],["eスポーツの大会",1,0],["ひとりで散歩",0,0],["釣り",0,1]]}
+];
+D.forEach(d=>{d.me=[];d.set={}});
+const book=[{w:"急ぎ",d:"12/15",a:["今日中に返事がほしい"],b:["今週のどこかで見てほしい","思いついたので先に送った"],s:["今週のどこかで見てほしい"]}];
+let c=0;const $=s=>document.querySelector(s);
+const val=(d,i)=>{const v=[d.ex[i][1],d.ex[i][2],d.me[i]];return v.every(x=>x===v[0])?v[0]:d.set[i]??-1};
+const isSplit=(d,i)=>!(d.ex[i][1]===d.ex[i][2]&&d.ex[i][2]===d.me[i]);
+function go(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v))}
+function ask(){
+ const d=D[c],n=d.me.length;
+ $("#words").innerHTML=D.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===c}">${x.w}</button>`).join("");
+ $("#turn").textContent=`${d.who.join("と")}は回答ずみ。次はあなたの番です（答えは開くまで見えません）`;
+ $("#ask").innerHTML=n<5?`<p class="no">${n+1} / 5</p><p class="ex">${d.ex[n][0]}</p><p class="q">これは <b>「${d.w}」</b> に入る？</p><div class="yn"><button class="y" data-a="1">入る</button><button data-a="0">入らない</button></div><div class="dots" aria-hidden="true">${d.ex.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>`
+ :`<p class="ex">3人そろいました</p><button class="go" data-open>せーので開く</button>`;
+}
+function open_(fresh){
+ const d=D[c],el=$("#v-open");
+ if(d.me.length<5){el.innerHTML=`<div class="pad"><h2>まだ開けません</h2><p>あなたの答えがあと ${5-d.me.length} 問あります。</p><p style="margin-top:14px"><button class="go" data-back>答えに戻る</button></p></div>`;return}
+ const z={1:[],0:[],"-1":[]};d.ex.forEach((_,i)=>z[val(d,i)].push(i));
+ const total=d.ex.filter((_,i)=>isSplit(d,i)).length,left=z[-1].length;
+ const it=i=>`<div class="it${i===fresh?" new":""}">${d.ex[i][0]}</div>`;
+ const ans=x=>x?"入る":"入らない";
+ el.innerHTML=`<div class="head"><h2>${total?left?`「${d.w}」は ${left} つ割れています`:`「${d.w}」の境い目がそろいました`:`「${d.w}」は全員同じでした`}</h2><p>${left?"話すのは、線の上の例だけ。":"ことば帳に残せます。"}</p></div>
+ <div class="zone zin"><h3>入る</h3>${z[1].map(it).join("")}</div>
+ <div class="edge"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V50C12 34 22 34 34 50S58 66 70 50 90 36 100 50V100Z" fill="#dff1f6"/><path d="M0 50C12 34 22 34 34 50S58 66 70 50 90 36 100 50" fill="none" stroke="#10242c" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ ${z[-1].map(i=>`<div class="it split">${d.ex[i][0]}<div class="who"><span>${d.who[0]}: ${ans(d.ex[i][1])}</span><span>${d.who[1]}: ${ans(d.ex[i][2])}</span><span>あなた: ${ans(d.me[i])}</span></div><div class="set"><button class="y" data-i="${i}" data-s="1">入ることにする</button><button data-i="${i}" data-s="0">入らない</button></div></div>`).join("")||'<div style="height:34px"></div>'}</div>
+ <div class="zone zout"><h3>入らない</h3>${z[0].map(it).join("")}${left?"":`<button class="go" data-save style="margin-top:auto">ことば帳に残す</button>`}</div>`;
+}
+function books(){
+ $("#v-book").innerHTML=`<div class="pad"><h2>うちのことば帳</h2><p>迷ったら、ここの線を見る。</p>${book.map(b=>`<article class="book"><h3>${b.w}<span>${b.d} に決めた</span></h3><div class="a"><b>入る</b><ul>${b.a.map(x=>`<li>${x}${b.s.includes(x)?" <mark>話して決めた</mark>":""}</li>`).join("")||"<li>なし</li>"}</ul></div><div class="b"><b>入らない</b><ul>${b.b.map(x=>`<li>${x}${b.s.includes(x)?" <mark>話して決めた</mark>":""}</li>`).join("")||"<li>なし</li>"}</ul></div></article>`).join("")}</div>`;
+}
+function all(){ask();open_();books()}
+$("#words").onclick=e=>{const b=e.target.closest("button");if(!b)return;c=+b.dataset.i;const d=D[c];if(d.me.length===5){d.me=[];d.set={}}all()};
+$("#ask").onclick=e=>{const b=e.target.closest("button");if(!b)return;if("open" in b.dataset){open_();go("open");return}D[c].me.push(+b.dataset.a);ask();open_()};
+$("#v-open").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=D[c];
+ if("back" in b.dataset)return go("ask");
+ if("save" in b.dataset){const f=k=>d.ex.filter((_,i)=>val(d,i)===k).map(x=>x[0]);const n={w:d.w,d:"12/22",a:f(1),b:f(0),s:d.ex.filter((_,i)=>isSplit(d,i)).map(x=>x[0])};const at=book.findIndex(x=>x.w===d.w);if(at>=0)book.splice(at,1);book.unshift(n);books();$("#v-book").scrollTop=0;return go("book")}
+ d.set[b.dataset.i]=+b.dataset.s;open_(+b.dataset.i)};
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)};
+all();
+}
+</script>
+</body></html>

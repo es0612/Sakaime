@@ -1,0 +1,58 @@
+# XcodeGen の設定。ここを直したら .github/workflows/xcodeproj.yml を手動で起動すると、
+# Mac が無くても app/Sakaime.xcodeproj を作り直してテストを流し、同じブランチにコミットする。
+# 手元の Mac なら `cd app && xcodegen generate` でも同じものができる。
+name: Sakaime
+options:
+  bundleIdPrefix: com.asapapalab
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: UUD4WPFJTD
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Sakaime:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sakaime
+        type: syncedFolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asapapalab.Sakaime
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: さかいめ
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+  SakaimeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SakaimeTests
+        type: syncedFolder
+    dependencies:
+      - target: Sakaime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asapapalab.SakaimeTests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Sakaime.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Sakaime
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  Sakaime:
+    build:
+      targets:
+        Sakaime: all
+        SakaimeTests: [test]
+    test:
+      targets:
+        - SakaimeTests

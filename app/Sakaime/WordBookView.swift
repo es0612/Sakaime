@@ -6,7 +6,7 @@ struct WordBookView: View {
     let onStart: () -> Void
 
     @Environment(\.modelContext) private var context
-    @Query(.newestFirst) private var words: [SettledWord]
+    @Query(.newestWordsFirst) private var words: [SettledWord]
     @State private var wordToDelete: SettledWord?
     @State private var didFailToDelete = false
 

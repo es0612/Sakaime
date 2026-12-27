@@ -31,7 +31,7 @@ struct WordBookTests {
     }
 
     private func stored() throws -> [SettledWord] {
-        try context.fetch(.newestFirst)
+        try context.fetch(.newestWordsFirst)
     }
 
     @Test func 例の側と話して決めた印を残す() throws {
@@ -99,7 +99,7 @@ struct WordBookTests {
         try WordBook(context: ModelContext(first)).save(makeRound())
 
         let second = try ModelContainer(for: SettledWord.self, configurations: configuration)
-        let words = try ModelContext(second).fetch(.newestFirst)
+        let words: [SettledWord] = try ModelContext(second).fetch(.newestWordsFirst)
         #expect(words.map(\.word) == ["完了"])
         #expect(words.first?.examples.count == 3)
     }

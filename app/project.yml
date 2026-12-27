@@ -47,12 +47,27 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Sakaime.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Sakaime
         BUNDLE_LOADER: $(TEST_HOST)
+  SakaimeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: SakaimeUITests
+        type: syncedFolder
+    dependencies:
+      - target: Sakaime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asapapalab.SakaimeUITests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Sakaime:
     build:
       targets:
         Sakaime: all
         SakaimeTests: [test]
+        SakaimeUITests: [test]
     test:
       targets:
         - SakaimeTests
+        - SakaimeUITests

@@ -7,6 +7,8 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  # 日本語だけのアプリ。en のままだと、日本語設定の端末でもシステムが出す文字が英語になることがある
+  developmentLanguage: ja
 settings:
   base:
     DEVELOPMENT_TEAM: UUD4WPFJTD
@@ -20,12 +22,15 @@ targets:
     sources:
       - path: Sakaime
         type: syncedFolder
+      # フォルダの外に 1 つ書いて Resources の工程を必ず作らせる。入ったかは BundleResourcesTests が守る
+      - path: Resources/PrivacyInfo.xcprivacy
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.asapapalab.Sakaime
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: さかいめ
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

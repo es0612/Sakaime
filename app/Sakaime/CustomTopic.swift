@@ -42,7 +42,7 @@ struct CustomTopicStore {
 
 extension FetchDescriptor<CustomTopic> {
     /// 新しく足したものが上。
-    static var newestFirst: Self {
+    static var newestTopicsFirst: Self {
         Self(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
     }
 }

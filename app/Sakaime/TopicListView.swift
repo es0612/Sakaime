@@ -15,7 +15,7 @@ struct TopicListView: View {
     @Binding var category: TopicCategory
 
     @Environment(\.modelContext) private var context
-    @Query(.newestFirst) private var customTopics: [CustomTopic]
+    @Query(.newestTopicsFirst) private var customTopics: [CustomTopic]
     @State private var editor: TopicEditor?
     @State private var topicToDelete: CustomTopic?
     @State private var didFailToDelete = false

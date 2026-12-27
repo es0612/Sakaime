@@ -19,7 +19,7 @@ struct CustomTopicStoreTests {
     }
 
     private func stored() throws -> [CustomTopic] {
-        try context.fetch(.newestFirst)
+        try context.fetch(.newestTopicsFirst)
     }
 
     @Test func 足したお題が新しい順に並ぶ() throws {
@@ -58,7 +58,7 @@ struct CustomTopicStoreTests {
         try CustomTopicStore(context: ModelContext(first)).add(early)
 
         let second = try ModelContainer(for: CustomTopic.self, configurations: configuration)
-        let topics: [CustomTopic] = try ModelContext(second).fetch(.newestFirst)
+        let topics: [CustomTopic] = try ModelContext(second).fetch(.newestTopicsFirst)
         #expect(topics.map(\.topic) == [early])
     }
 }

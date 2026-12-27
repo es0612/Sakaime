@@ -34,7 +34,7 @@ struct WordBook {
 
 extension FetchDescriptor<SettledWord> {
     /// 新しく決めたものが上。
-    static var newestFirst: Self {
+    static var newestWordsFirst: Self {
         Self(sortBy: [SortDescriptor(\.settledAt, order: .reverse)])
     }
 }

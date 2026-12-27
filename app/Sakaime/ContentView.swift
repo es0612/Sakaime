@@ -1,11 +1,20 @@
+import SwiftData
 import SwiftUI
 
-/// 人を決める → 1人ずつ答える → せーのの流れをつなぐ。
+/// 人を決める → 1人ずつ答える → せーの → ことば帳の流れをつなぐ。
 struct ContentView: View {
+    private enum Tab {
+        case play
+        case book
+    }
+
+    @Environment(\.modelContext) private var context
+    @State private var tab = Tab.play
     @State private var participants = ParticipantList()
     @State private var session: AnswerSession?
     @State private var round: Round?
     @State private var isConfirmingQuit = false
+    @State private var didFailToSave = false
 
     private let topic = Topic.sample
 
@@ -15,27 +24,58 @@ struct ContentView: View {
                 quitBar
             }
             if let round {
-                SenoView(round: round)
+                SenoView(round: round, onSave: save)
             } else if let session {
                 AnswerView(
                     session: Binding(get: { session }, set: { self.session = $0 }),
                     onOpen: { round = session.round }
                 )
             } else {
-                SetupView(topic: topic, participants: $participants) {
-                    session = AnswerSession(topic: topic, participants: participants.names)
-                }
+                home
             }
         }
+        // 面の色を明るさの設定で変えないので、タブや時計の表示も明るい側にそろえる。
+        .preferredColorScheme(.light)
         .alert("やめますか？", isPresented: $isConfirmingQuit) {
-            Button("やめる", role: .destructive) {
-                session = nil
-                round = nil
-            }
+            Button("やめる", role: .destructive, action: finish)
             Button("続ける", role: .cancel) {}
         } message: {
             Text("ここまでの答えは消えます。")
         }
+        .alert("残せませんでした", isPresented: $didFailToSave) {
+            Button("OK") {}
+        } message: {
+            Text("決めた線はまだこの画面にあります。もう一度試してください。")
+        }
+    }
+
+    private var home: some View {
+        TabView(selection: $tab) {
+            SetupView(topic: topic, participants: $participants) {
+                session = AnswerSession(topic: topic, participants: participants.names)
+            }
+            .tabItem { Label("そろえる", systemImage: "person.2") }
+            .tag(Tab.play)
+            WordBookView { tab = .play }
+                .tabItem { Label("ことば帳", systemImage: "book") }
+                .tag(Tab.book)
+        }
+        .tint(Color.ink)
+    }
+
+    private func save(_ round: Round) {
+        do {
+            try WordBook(context: context).save(round)
+            finish()
+            tab = .book
+        } catch {
+            didFailToSave = true
+        }
+    }
+
+    private func finish() {
+        session = nil
+        round = nil
     }
 
     private var quitBar: some View {
@@ -59,5 +99,6 @@ struct ContentView: View {
 #if DEBUG
 #Preview {
     ContentView()
+        .modelContainer(for: SettledWord.self, inMemory: true)
 }
 #endif

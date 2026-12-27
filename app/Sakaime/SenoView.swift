@@ -3,10 +3,12 @@ import SwiftUI
 /// 全員の答えを一斉に開き、割れた例だけを話して決める画面。
 struct SenoView: View {
     @State private var round: Round
+    private let onSave: (Round) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(round: Round) {
+    init(round: Round, onSave: @escaping (Round) -> Void) {
         _round = State(initialValue: round)
+        self.onSave = onSave
     }
 
     var body: some View {
@@ -33,6 +35,12 @@ struct SenoView: View {
                     Color.outsideSurface
                 }
                 .ignoresSafeArea(edges: .bottom)
+            }
+            if round.remainingCount == 0 {
+                Button("ことば帳に残す") { onSave(round) }
+                    .buttonStyle(BigButtonStyle())
+                    .padding(18)
+                    .background(Color.outsideSurface)
             }
         }
     }
@@ -254,6 +262,6 @@ private struct Wave: Shape {
             Round.Example(text: "テストは通った。本番はまだ", answers: [.outside, .inside, .outside]),
             Round.Example(text: "使った人の反応まで見た", answers: [.inside, .inside, .inside]),
         ]
-    )!)
+    )!) { _ in }
 }
 #endif

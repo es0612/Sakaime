@@ -8,6 +8,12 @@ struct ContentView: View {
         case book
     }
 
+    /// 前の線を新しい線に置き換えるかを確かめている間の中身。
+    private struct Replacement {
+        let round: Round
+        let settledDateText: String
+    }
+
     @Environment(\.modelContext) private var context
     @State private var tab = Tab.play
     @State private var category = TopicCategory.work
@@ -17,6 +23,7 @@ struct ContentView: View {
     @State private var round: Round?
     @State private var isConfirmingQuit = false
     @State private var didFailToSave = false
+    @State private var replacement: Replacement?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,7 +31,7 @@ struct ContentView: View {
                 quitBar
             }
             if let round {
-                SenoView(round: round, onSave: save)
+                SenoView(round: round, onSave: confirmAndSave)
             } else if let session {
                 AnswerView(
                     session: Binding(get: { session }, set: { self.session = $0 }),
@@ -41,6 +48,19 @@ struct ContentView: View {
             Button("続ける", role: .cancel) {}
         } message: {
             Text("ここまでの答えは消えます。")
+        }
+        .alert(
+            "前に決めた線があります",
+            isPresented: Binding(
+                get: { replacement != nil },
+                set: { if !$0 { replacement = nil } }
+            ),
+            presenting: replacement
+        ) { replacement in
+            Button("置き換える", role: .destructive) { save(replacement.round) }
+            Button("やめておく", role: .cancel) {}
+        } message: { replacement in
+            Text("「\(replacement.round.word)」は\(replacement.settledDateText)に決めています。置き換えると、前の線は消えます。")
         }
         .alert("残せませんでした", isPresented: $didFailToSave) {
             Button("OK") {}
@@ -67,6 +87,19 @@ struct ContentView: View {
                 .tag(Tab.book)
         }
         .tint(Color.ink)
+    }
+
+    /// 同じ言葉の線がすでにあれば、消える前に確かめる。
+    private func confirmAndSave(_ round: Round) {
+        do {
+            if let existing = try WordBook(context: context).settledWord(for: round.word) {
+                replacement = Replacement(round: round, settledDateText: existing.settledDateText)
+            } else {
+                save(round)
+            }
+        } catch {
+            didFailToSave = true
+        }
     }
 
     private func save(_ round: Round) {

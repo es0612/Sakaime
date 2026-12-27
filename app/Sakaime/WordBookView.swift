@@ -95,7 +95,7 @@ private struct SettledWordCard: View {
                     Text(word.word)
                         .font(.title3.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text("\(Self.date(word.settledAt))に決めた")
+                    Text("\(word.settledDateText)に決めた")
                         .font(.footnote)
                 }
                 .padding(.vertical, 10)
@@ -149,10 +149,6 @@ private struct SettledWordCard: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color)
-    }
-
-    private static func date(_ date: Date) -> String {
-        date.formatted(.dateTime.year().month().day().locale(Locale(identifier: "ja_JP")))
     }
 }
 

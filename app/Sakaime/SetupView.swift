@@ -85,6 +85,6 @@ struct SetupView: View {
 #if DEBUG
 #Preview {
     @Previewable @State var participants = ParticipantList()
-    SetupView(topic: .sample, participants: $participants) {}
+    SetupView(topic: TopicLibrary.work[0], participants: $participants) {}
 }
 #endif

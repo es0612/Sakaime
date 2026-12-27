@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// 人を決める → 1人ずつ答える → せーの → ことば帳の流れをつなぐ。
+/// お題を選ぶ → 人を決める → 1人ずつ答える → せーの → ことば帳の流れをつなぐ。
 struct ContentView: View {
     private enum Tab {
         case play
@@ -10,13 +10,13 @@ struct ContentView: View {
 
     @Environment(\.modelContext) private var context
     @State private var tab = Tab.play
+    @State private var category = TopicCategory.work
+    @State private var path: [Topic] = []
     @State private var participants = ParticipantList()
     @State private var session: AnswerSession?
     @State private var round: Round?
     @State private var isConfirmingQuit = false
     @State private var didFailToSave = false
-
-    private let topic = Topic.sample
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,8 +51,14 @@ struct ContentView: View {
 
     private var home: some View {
         TabView(selection: $tab) {
-            SetupView(topic: topic, participants: $participants) {
-                session = AnswerSession(topic: topic, participants: participants.names)
+            NavigationStack(path: $path) {
+                TopicListView(category: $category)
+                    .toolbar(.hidden, for: .navigationBar)
+                    .navigationDestination(for: Topic.self) { topic in
+                        SetupView(topic: topic, participants: $participants) {
+                            session = AnswerSession(topic: topic, participants: participants.names)
+                        }
+                    }
             }
             .tabItem { Label("そろえる", systemImage: "person.2") }
             .tag(Tab.play)
@@ -67,6 +73,7 @@ struct ContentView: View {
         do {
             try WordBook(context: context).save(round)
             finish()
+            path = []
             tab = .book
         } catch {
             didFailToSave = true
@@ -99,6 +106,6 @@ struct ContentView: View {
 #if DEBUG
 #Preview {
     ContentView()
-        .modelContainer(for: SettledWord.self, inMemory: true)
+        .modelContainer(for: [SettledWord.self, CustomTopic.self], inMemory: true)
 }
 #endif

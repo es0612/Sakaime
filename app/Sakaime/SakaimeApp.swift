@@ -7,6 +7,6 @@ struct SakaimeApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: SettledWord.self)
+        .modelContainer(for: [SettledWord.self, CustomTopic.self])
     }
 }

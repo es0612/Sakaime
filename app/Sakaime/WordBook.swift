@@ -23,28 +23,18 @@ struct WordBook {
         } else {
             context.insert(SettledWord(word: word, settledAt: date, examples: examples))
         }
-        try commit()
+        try context.saveOrRollback()
     }
 
     func delete(_ word: SettledWord) throws {
         context.delete(word)
-        try commit()
-    }
-
-    /// 書き込めなかった変更を残さない。画面と保存先が食い違わないようにするため。
-    private func commit() throws {
-        do {
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
+        try context.saveOrRollback()
     }
 }
 
 extension FetchDescriptor<SettledWord> {
     /// 新しく決めたものが上。
-    static var newestFirst: Self {
+    static var newestWordsFirst: Self {
         Self(sortBy: [SortDescriptor(\.settledAt, order: .reverse)])
     }
 }

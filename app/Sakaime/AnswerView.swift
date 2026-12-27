@@ -151,7 +151,7 @@ private struct ProgressDots: View {
 
 #if DEBUG
 #Preview {
-    @Previewable @State var session = AnswerSession(topic: .sample, participants: ["PO", "開発"])!
+    @Previewable @State var session = AnswerSession(topic: TopicLibrary.work[0], participants: ["PO", "開発"])!
     AnswerView(session: $session) {}
 }
 #endif

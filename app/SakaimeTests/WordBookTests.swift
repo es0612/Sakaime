@@ -99,7 +99,7 @@ struct WordBookTests {
         try WordBook(context: ModelContext(first)).save(makeRound())
 
         let second = try ModelContainer(for: SettledWord.self, configurations: configuration)
-        let words = try ModelContext(second).fetch(.newestFirst)
+        let words: [SettledWord] = try ModelContext(second).fetch(.newestFirst)
         #expect(words.map(\.word) == ["完了"])
         #expect(words.first?.examples.count == 3)
     }

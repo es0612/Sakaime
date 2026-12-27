@@ -43,6 +43,8 @@ struct SenoView: View {
                     .background(Color.outsideSurface)
             }
         }
+        // 最後の1つを決めるとボタンが薄く現れる。その間も下に画面の白を透かさない。
+        .background(Color.outsideSurface, ignoresSafeAreaEdges: .bottom)
     }
 
     private var header: some View {
@@ -55,6 +57,8 @@ struct SenoView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .systemBackground))
     }
 
     private func decide(_ example: Round.Example, as answer: Answer) {

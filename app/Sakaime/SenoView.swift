@@ -246,6 +246,14 @@ private struct Wave: Shape {
 
 #if DEBUG
 #Preview {
-    SenoView(round: .sample)
+    SenoView(round: Round(
+        word: "完了",
+        participants: ["PO", "開発", "デザイン"],
+        examples: [
+            Round.Example(text: "手元で動いた", answers: [.outside, .outside, .outside]),
+            Round.Example(text: "テストは通った。本番はまだ", answers: [.outside, .inside, .outside]),
+            Round.Example(text: "使った人の反応まで見た", answers: [.inside, .inside, .inside]),
+        ]
+    )!)
 }
 #endif

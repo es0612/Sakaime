@@ -10,18 +10,21 @@ struct WordBook {
 
     let context: ModelContext
 
+    /// 同じ言葉で、前に決めた線。無ければ nil。
+    func settledWord(for word: String) throws -> SettledWord? {
+        try context.fetch(
+            FetchDescriptor<SettledWord>(predicate: #Predicate { $0.word == word })
+        ).first
+    }
+
     /// 決めた線を残す。同じ言葉がすでにあれば、新しい線に置き換える。
     func save(_ round: Round, at date: Date = .now) throws {
         guard let examples = round.settledExamples else { throw SaveError.notSettled }
-        let word = round.word
-        let existing = try context.fetch(
-            FetchDescriptor<SettledWord>(predicate: #Predicate { $0.word == word })
-        ).first
-        if let existing {
+        if let existing = try settledWord(for: round.word) {
             existing.settledAt = date
             existing.examples = examples
         } else {
-            context.insert(SettledWord(word: word, settledAt: date, examples: examples))
+            context.insert(SettledWord(word: round.word, settledAt: date, examples: examples))
         }
         try context.saveOrRollback()
     }

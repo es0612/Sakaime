@@ -71,6 +71,34 @@ struct WordBookTests {
         #expect(words.first?.examples(inside: true).map(\.text) == ["例1", "例2"])
     }
 
+    @Test func 同じ言葉の前の線だけを見つける() throws {
+        #expect(try book.settledWord(for: "完了") == nil)
+
+        try book.save(makeRound("完了"), at: Date(timeIntervalSince1970: 1_000))
+
+        #expect(try book.settledWord(for: "完了")?.settledAt == Date(timeIntervalSince1970: 1_000))
+        #expect(try book.settledWord(for: "急ぎ") == nil)
+    }
+
+    @Test func 前の線を調べるだけでは何も変わらない() throws {
+        try book.save(makeRound(deciding: .outside), at: Date(timeIntervalSince1970: 1_000))
+
+        _ = try book.settledWord(for: "完了")
+
+        let words = try stored()
+        #expect(words.count == 1)
+        #expect(words.first?.examples(inside: true).map(\.text) == ["例1"])
+    }
+
+    @Test func 決めた日を日本語で読める() throws {
+        let noon = try #require(Calendar(identifier: .gregorian).date(
+            from: DateComponents(year: 2026, month: 12, day: 3, hour: 12)
+        ))
+        try book.save(makeRound(), at: noon)
+
+        #expect(try stored().first?.settledDateText == "2026年12月3日")
+    }
+
     @Test func 新しく決めたものが上に並ぶ() throws {
         try book.save(makeRound("完了"), at: Date(timeIntervalSince1970: 1_000))
         try book.save(makeRound("急ぎ"), at: Date(timeIntervalSince1970: 2_000))

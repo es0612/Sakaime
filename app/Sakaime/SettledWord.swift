@@ -25,6 +25,11 @@ final class SettledWord {
     func examples(inside: Bool) -> [SettledExample] {
         examples.filter { $0.isInside == inside }
     }
+
+    /// 画面に出す、決めた日。
+    var settledDateText: String {
+        settledAt.formatted(.dateTime.year().month().day().locale(Locale(identifier: "ja_JP")))
+    }
 }
 
 extension Round {

@@ -1,8 +1,8 @@
 # さかいめ: App Store に出す文と申告の案
 
-- 作った日: 2026-12-28。状態: 2026-12-28 に shinya が文・画像・ページの案を OK。App Store Connect（ASC）にはまだ何も入れていない
+- 作った日: 2026-12-28。状態: 2026-12-28 に shinya が文・画像・ページの案を OK。同じ日に App Store Connect（ASC）へ全部入れ、18:31 JST に 1.0 (2) を審査に提出した（審査待ち）
 - 元にしたもの: main の 232270f のコードと `docs/concept.md`。アプリ ID 6852927299、Bundle ID com.asapapalab.Sakaime
-- ASC への入力・審査への提出は、それぞれ先に shinya の OK をもらう
+- 審査に通っても手動で公開する。公開の前に shinya の OK をもらう
 
 ## 1. 名前・サブタイトル・カテゴリ
 
@@ -72,7 +72,7 @@
 
 撮り直しは `screenshots` ワークフロー（撮り方 `app/SakaimeScreens/`、一言 `docs/store/screenshots/compose.swift`）。
 
-## 6. 年齢区分の質問の答え（案）
+## 6. 年齢区分の質問の答え
 
 暴力・性的な内容・ギャンブル・Web の自由な閲覧・ユーザー同士のやりとり・位置情報の共有・広告・課金は、どれも「なし／いいえ」。見込みは 4+。自分で足した言葉は端末の中だけで、ほかの人には公開されない。
 
@@ -89,9 +89,9 @@
 
 元のファイルは `docs/store/site/`。直すときはここを直し、同じ中身を `gh-pages` ブランチに置く。
 
-## 9. 配信の設定（案。リピ筋にそろえた）
+## 9. 配信の設定（リピ筋にそろえた）
 
-| 項目 | 案 |
+| 項目 | 設定 |
 | --- | --- |
 | 配信する国 | 中国本土を外した全部（画面は日本語だけ） |
 | 公開のしかた | 審査に通った後、手動で公開 |
@@ -99,11 +99,11 @@
 | 著作権 | 2026 AsaPapaLab |
 | サインイン | 不要 |
 | Mac・Vision Pro での配信 | しない（iPhone だけ） |
-| 版 | 1.0 (2)。今の TestFlight は 0.1.0 (1) なので、出す前に `app/project.yml` を上げて作り直す |
+| 版 | 1.0 (2)（main の 7b22303） |
 
 ## 10. 審査のためのメモ
 
-リピ筋とふわふわシマエナガは、最初の審査で実機の画面収録と説明を求められた（Guideline 2.1）。同じ往復を減らすため、下の文を最初から入れ、実機の画面収録も付ける案にする。
+リピ筋とふわふわシマエナガは、最初の審査で実機の画面収録と説明を求められた（Guideline 2.1）。同じ往復を減らすため、下の文を最初から入れ、実機の画面収録（71 秒）も付けた。
 
 > Sakaime (さかいめ, "boundary") helps a team or family agree on what an everyday word covers, such as "done" or "tidied up". No sign-in or setup is needed, and one person can test it by answering for everyone.
 >
@@ -120,3 +120,5 @@
 > Privacy: The app makes no network connections. Saved words stay on the device. Participant names and individual answers are not saved.
 >
 > External services: None. The app uses only Apple frameworks (SwiftUI and SwiftData). There are no third-party SDKs, servers, analytics, ads, in-app purchases, or AI services. The app works the same in every region, and its interface is in Japanese.
+>
+> Screen recording: attached. It was captured on a physical iPhone 16 Pro running iOS 27.3.1 with version 1.0 (2), and shows the full flow from launching the app to saving a word. The Home Screen at the start is blurred for privacy. The recording has no audio because the app plays no sound.

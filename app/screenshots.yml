@@ -1,0 +1,28 @@
+# ストア用のスクショを撮るときだけ使う XcodeGen の設定。ふだんの Sakaime.xcodeproj には UI テストを入れない。
+# .github/workflows/screenshots.yml が使う。できる SakaimeScreens.xcodeproj はコミットしない。
+include:
+  - project.yml
+name: SakaimeScreens
+targets:
+  SakaimeScreens:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: SakaimeScreens
+        type: syncedFolder
+    dependencies:
+      - target: Sakaime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.asapapalab.SakaimeScreens
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SakaimeScreens:
+    build:
+      targets:
+        Sakaime: all
+        SakaimeScreens: [test]
+    test:
+      targets:
+        - SakaimeScreens

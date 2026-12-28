@@ -1,0 +1,92 @@
+# ストア用のスクショを GitHub の Mac で撮り、一言を付けて、起動したブランチの docs/store/screenshots/ にコミットする。
+# 撮り方か文言を変えて main 以外に push すると動く（手動起動もできる）。画面を変えた版を出す前に撮り直す。
+name: screenshots
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - app/SakaimeScreens/**
+      - app/screenshots.yml
+      - docs/store/screenshots/compose.swift
+      - .github/workflows/screenshots.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shoot:
+    if: github.ref_name != 'main'
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: app
+        run: xcodegen generate --spec screenshots.yml
+
+      - name: Boot iPhone 17 Pro Max (6.9 inch)
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -I -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          found = [d["udid"] for r in sorted(devices, reverse=True) if "iOS" in r for d in devices[r] if d["name"] == "iPhone 17 Pro Max"]
+          print(found[0]) if found else sys.exit("no iPhone 17 Pro Max")
+          ')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+
+      - name: Shoot
+        working-directory: app
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project SakaimeScreens.xcodeproj \
+            -scheme SakaimeScreens \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/Shots.xcresult" \
+            CODE_SIGN_IDENTITY=- 2>&1 | tail -n 80
+
+      - name: Export and compose
+        run: |
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Shots.xcresult" --output-path "$RUNNER_TEMP/shots"
+          mkdir -p docs/store/screenshots/raw
+          python3 -I - "$RUNNER_TEMP/shots" docs/store/screenshots/raw <<'PY'
+          import json, pathlib, shutil, sys
+          source, target = map(pathlib.Path, sys.argv[1:])
+          names = {"1-seno", "2-answer", "3-book", "4-topics"}
+          done = set()
+          for test in json.loads((source / "manifest.json").read_text()):
+              for a in test["attachments"]:
+                  name = a["suggestedHumanReadableName"].split("_")[0]
+                  if name in names:
+                      shutil.copy(source / a["exportedFileName"], target / f"{name}.png")
+                      done.add(name)
+          sys.exit(f"missing: {names - done}" if names - done else 0)
+          PY
+          swift docs/store/screenshots/compose.swift
+          sips -g pixelWidth -g pixelHeight -g hasAlpha docs/store/screenshots/*.png
+
+      - name: Commit images
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/store/screenshots
+          if git diff --cached --quiet; then
+            echo 'images unchanged'
+            exit 0
+          fi
+          git commit -m "chore: ストア用のスクショを撮る（screenshots ワークフロー）"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FDFB3DE857823BFCBC47D635 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B1E25B3FC53E55CAB142511D /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		B922814C118960C704E7F1BD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -19,6 +23,7 @@
 /* Begin PBXFileReference section */
 		3DB0635279F07369C6CE853B /* SakaimeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SakaimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		53520248E766A2666C19C8E3 /* Sakaime.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Sakaime.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1E25B3FC53E55CAB142511D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -52,9 +57,18 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		7CAAFC32CAD542330D990BFE /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B1E25B3FC53E55CAB142511D /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		F4203F48E284D6652FBF96C1 = {
 			isa = PBXGroup;
 			children = (
+				7CAAFC32CAD542330D990BFE /* Resources */,
 				6673CF475C46BE4E0251C9AA /* Sakaime */,
 				9A624EB2671A7C8223CDCFEC /* SakaimeTests */,
 				6830315DE2F8BEAD3E9F907F /* Products */,
@@ -126,11 +140,11 @@
 				};
 			};
 			buildConfigurationList = 61E902F9E6B90CB3794F7204 /* Build configuration list for PBXProject "Sakaime" */;
-			developmentRegion = en;
+			developmentRegion = ja;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				en,
+				ja,
 			);
 			mainGroup = F4203F48E284D6652FBF96C1;
 			minimizedProjectReferenceProxies = 1;
@@ -157,6 +171,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FDFB3DE857823BFCBC47D635 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -322,6 +337,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "さかいめ";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -361,6 +377,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "さかいめ";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;

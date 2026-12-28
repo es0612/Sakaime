@@ -1,8 +1,8 @@
 # さかいめ: App Store に出す文と申告の案
 
-- 作った日: 2026-12-28。状態: 案。App Store Connect（ASC）にはまだ何も入れていない
+- 作った日: 2026-12-28。状態: 2026-12-28 に shinya が文・画像・ページの案を OK。App Store Connect（ASC）にはまだ何も入れていない
 - 元にしたもの: main の 232270f のコードと `docs/concept.md`。アプリ ID 6852927299、Bundle ID com.asapapalab.Sakaime
-- ページの公開・ASC への入力・審査への提出は、それぞれ先に shinya の OK をもらう
+- ASC への入力・審査への提出は、それぞれ先に shinya の OK をもらう
 
 ## 1. 名前・サブタイトル・カテゴリ
 
@@ -80,14 +80,14 @@
 
 「データを収集していない」。通信も計測も外部の SDK も無い。`app/Resources/PrivacyInfo.xcprivacy` とも合う。
 
-## 8. URL（まだ公開していない）
+## 8. URL（2026-12-28 に公開）
 
-| 項目 | 公開したときの URL |
+| 項目 | URL |
 | --- | --- |
 | サポート | https://es0612.github.io/Sakaime/ |
 | プライバシーポリシー | https://es0612.github.io/Sakaime/privacy-policy.html |
 
-元のファイルは `docs/store/site/`。公開は、この中身だけを `gh-pages` ブランチに置く（ふわふわシマエナガと同じ形）。
+元のファイルは `docs/store/site/`。直すときはここを直し、同じ中身を `gh-pages` ブランチに置く。
 
 ## 9. 配信の設定（案。リピ筋にそろえた）
 

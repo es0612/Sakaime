@@ -89,4 +89,10 @@ struct Round: Equatable, Sendable {
         else { return }
         examples[index].decision = answer
     }
+
+    /// 話して決めた例を、線の上に戻す。全員同じ答えの例と、まだ決めていない例は変えない。
+    mutating func reopen(_ id: Example.ID) {
+        guard let index = examples.firstIndex(where: { $0.id == id }) else { return }
+        examples[index].decision = nil
+    }
 }

@@ -17,13 +17,13 @@ struct SenoView: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        SideZone(answer: .inside, examples: round.examples(in: .inside))
+                        SideZone(answer: .inside, examples: round.examples(in: .inside), onReopen: reopen)
                         BoundaryZone(
                             participants: round.participants,
                             examples: round.examples(in: .split),
                             onDecide: decide
                         )
-                        SideZone(answer: .outside, examples: round.examples(in: .outside))
+                        SideZone(answer: .outside, examples: round.examples(in: .outside), onReopen: reopen)
                     }
                     .frame(minHeight: proxy.size.height)
                 }
@@ -69,12 +69,23 @@ struct SenoView: View {
             "\(example.text)、\(answer.label)側に移しました。\(round.headline)"
         ).post()
     }
+
+    /// 押し間違えた例や、話しているうちに変わった例を決め直せるようにする。
+    private func reopen(_ example: Round.Example) {
+        withAnimation(reduceMotion ? nil : .snappy) {
+            round.reopen(example.id)
+        }
+        AccessibilityNotification.Announcement(
+            "\(example.text)、線の上に戻しました。\(round.headline)"
+        ).post()
+    }
 }
 
 /// 「入る」または「入らない」に置かれた例の面。
 private struct SideZone: View {
     let answer: Answer
     let examples: [Round.Example]
+    let onReopen: (Round.Example) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -82,19 +93,61 @@ private struct SideZone: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             ForEach(examples) { example in
-                Text(example.text)
-                    .font(.subheadline.bold())
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .background(.white.opacity(0.72), in: .rect(cornerRadius: 10))
-                    .accessibilityLabel("\(example.text)、\(answer.label)側")
+                SettledCard(answer: answer, example: example) { onReopen(example) }
             }
         }
         .foregroundStyle(Color.ink)
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(answer == .inside ? Color.insideSurface : Color.outsideSurface)
+    }
+}
+
+/// 置かれた例の札。話して決めた例だけに「戻す」を付け、全員同じだった例には付けない。
+private struct SettledCard: View {
+    let answer: Answer
+    let example: Round.Example
+    let onReopen: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // 大きい文字では縦に並べ、例の文の幅を狭めない。
+        layout {
+            Text(example.text)
+                .font(.subheadline.bold())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel("\(example.text)、\(answer.label)側")
+            if example.isDisputed {
+                reopenButton
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(.white.opacity(0.72), in: .rect(cornerRadius: 10))
+    }
+
+    private var layout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+    }
+
+    private var reopenButton: some View {
+        Button(action: onReopen) {
+            Text("戻す")
+                .font(.subheadline.bold())
+                .fixedSize()
+                .padding(.horizontal, 12)
+                .frame(minWidth: 44, minHeight: 44)
+                .background(.white, in: .rect(cornerRadius: 9))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 9).strokeBorder(Color.ink, lineWidth: 2)
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(example.text)を線の上に戻す")
     }
 }
 

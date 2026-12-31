@@ -64,6 +64,62 @@ struct RoundTests {
         #expect(round.examples[0].placement == .inside)
     }
 
+    @Test(arguments: [Answer.inside, .outside])
+    func 戻すと線の上に戻り残りが増える(answer: Answer) throws {
+        var round = try makeRound([[.inside, .inside], [.outside, .outside]])
+        round.decide(round.examples[0].id, as: answer)
+        round.decide(round.examples[1].id, as: answer)
+        #expect(round.remainingCount == 0)
+
+        round.reopen(round.examples[0].id)
+
+        #expect(round.examples[0].placement == .split)
+        #expect(round.examples[1].placement != .split)
+        #expect(round.remainingCount == 1)
+    }
+
+    @Test func 戻すと見出しも元に戻る() throws {
+        var round = try makeRound([[.inside], [.outside]])
+        let before = round.headline
+        round.decide(round.examples[0].id, as: .inside)
+        #expect(round.headline != before)
+
+        round.reopen(round.examples[0].id)
+
+        #expect(round.headline == before)
+    }
+
+    @Test func 戻しても各自の答えと並びは変わらない() throws {
+        let original = try makeRound([[.inside, .outside, .inside], [.outside, .outside, .outside]])
+        var round = original
+        round.decide(round.examples[2].id, as: .outside)
+
+        round.reopen(round.examples[2].id)
+
+        #expect(round == original)
+    }
+
+    @Test func 戻した例は反対側に決め直せる() throws {
+        var round = try makeRound([[.inside], [.outside]])
+        round.decide(round.examples[0].id, as: .inside)
+
+        round.reopen(round.examples[0].id)
+        round.decide(round.examples[0].id, as: .outside)
+
+        #expect(round.examples[0].placement == .outside)
+        #expect(round.remainingCount == 0)
+    }
+
+    @Test func 全員同じ例とまだ割れている例は戻しても変わらない() throws {
+        let original = try makeRound([[.inside, .inside], [.inside, .outside]])
+        var round = original
+
+        round.reopen(round.examples[0].id)
+        round.reopen(round.examples[1].id)
+
+        #expect(round == original)
+    }
+
     @Test func 側ごとに元の順番で取り出せる() throws {
         let round = try makeRound([
             [.inside, .inside, .outside, .inside],

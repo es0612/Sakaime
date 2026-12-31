@@ -116,6 +116,8 @@ private struct SettledCard: View {
         layout {
             Text(example.text)
                 .font(.subheadline.bold())
+                // ボタンの横で幅が狭くなっても、文を「…」で切らずに折り返す。
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityLabel("\(example.text)、\(answer.label)側")
             if example.isDisputed {
